@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · NSP Central de Monitoramento</title>
+  <link rel="icon" href="/assets/brand.svg" type="image/png">
+  <link rel="stylesheet" href="/assets/login.css">
+  <script src="/assets/appearance.js"></script>
+  <link rel="stylesheet" href="/assets/appearance.css">
+</head>
+<body>
+  <main class="login-card">
+    <img class="login-logo" src="/assets/brand-dark.svg" alt="NSP" width="718" height="140">
+    <h1>Central de Monitoramento</h1>
+    <p>Entre com sua conta corporativa.</p>
+    {% if message %}<div class="login-error" role="alert">{{ message }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="username">Usuário do domínio</label>
+      <input id="username" name="username" type="text" autocomplete="username" maxlength="100" required autofocus placeholder="seu.usuario">
+      <label for="password">Senha corporativa</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="login-note">Acesso restrito ao grupo Administrators do Active Directory.</p>
+  </main>
+  <footer class="page-footer">
+    <div class="page-footer-inner">
+      <span>Hospital Exemplo</span>
+      <span>Tecnologia da Informação</span>
+    </div>
+  </footer>
+</body>
+</html>

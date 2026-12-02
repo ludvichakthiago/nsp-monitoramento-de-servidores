@@ -1,0 +1,22 @@
+[Unit]
+Description=HNSP Monitoramento - Coletor de metricas
+After=network.target
+
+[Service]
+Type=simple
+User=hnspmon
+Group=hnspmon
+WorkingDirectory=/opt/hnsp-monitor
+EnvironmentFile=-/etc/hnsp-monitor.env
+Environment=MONITOR_DB_PATH=/var/lib/hnsp-monitor/metrics.sqlite
+ExecStart=/opt/hnsp-monitor/.venv/bin/python /opt/hnsp-monitor/collector.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/hnsp-monitor
+
+[Install]
+WantedBy=multi-user.target

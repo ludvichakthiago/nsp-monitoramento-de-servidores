@@ -6,4 +6,3 @@ Consulte [PUBLICATION.md](PUBLICATION.md) para os limites da demonstração e [P
 
 Os endereços `example.test`, `example.org`, `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` são exemplos. Substitua-os pela configuração do seu ambiente; não são serviços de demonstração hospedados.
 
-

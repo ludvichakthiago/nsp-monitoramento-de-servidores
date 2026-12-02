@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NSP · Monitoramento</title>
+  <link rel="icon" type="image/png" href="/assets/brand.svg">
+  <link rel="apple-touch-icon" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/appearance.js"></script>
+  <link rel="stylesheet" href="/assets/appearance.css">
+  <script defer src="/assets/health.js"></script>
+  <script defer src="/assets/alert-store.js"></script>
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" aria-label="Navegação">
+      <div class="brand monitor-brand">
+        <div class="brand-logo"><img src="/assets/brand-dark.svg" alt="NSP" width="718" height="140"></div>
+      </div>
+      <div id="server-cards" class="server-cards" role="group" aria-label="Escolha o servidor monitorado"><p class="muted">Carregando servidores...</p></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-server"><h1 id="server-heading">Visão geral</h1><span id="sync-label" role="status">Sincronizando...</span></div>
+        <nav class="top-navigation" aria-label="Navegação principal">
+          <div class="view-tabs" role="tablist" aria-label="Áreas do painel">
+            <button type="button" id="tab-overview" class="view-tab" role="tab" aria-selected="true" aria-controls="overview-view">Visão geral</button>
+            <button type="button" id="tab-alerts" class="view-tab" role="tab" aria-selected="false" aria-controls="alerts-view" tabindex="-1">Alertas <span id="alert-count" class="tab-count">0</span></button>
+          </div>
+        </nav>
+        <div class="topbar-account">
+          <button type="button" class="appearance-toggle appearance-compact" data-appearance-toggle aria-pressed="true" aria-label="Ativar tema azul" hidden>◐</button>
+          <button type="button" id="server-rotation" class="appearance-toggle appearance-compact" aria-pressed="false" aria-label="Rotação automática de servidores" title="Iniciar rotação · 15 segundos por servidor" disabled>▶</button>
+          <div class="account-menu" id="account-menu" hidden><span id="account-name"></span><form method="post" action="/logout"><input type="hidden" id="logout-csrf" name="csrf"><button class="alert-action" type="submit">Sair</button></form></div>
+        </div>
+      </header>
+      <div class="content">
+        <div id="overview-view" role="tabpanel" aria-labelledby="tab-overview">
+        <section id="health-panel" class="panel health-panel" aria-label="Saúde do equipamento" aria-live="polite" hidden>
+          <div class="panel-title-row"><h2>Saúde do equipamento</h2><span id="health-status" class="badge neutral">Verificando</span></div>
+          <p id="sample-age" class="muted">Aguardando amostra.</p>
+          <div id="health-alerts" class="health-alerts"></div>
+          <p class="subtle-foot">Disco, CPU e RAM: atenção a partir de 85%, crítico a partir de 95%. CPU/RAM refletem a amostra atual. “Sem alertas” refere-se às verificações disponíveis.</p>
+        </section>
+        <section class="kpi-grid" aria-label="Indicadores principais">
+          <article class="panel kpi"><div class="kpi-top"><span>Processador</span><span class="kpi-icon cpu">◉</span></div><div class="kpi-value" id="cpu-value">—</div><div class="bar"><div class="fill cpu-fill" id="cpu-bar"></div></div><div class="kpi-footer" id="cpu-sub">Aguardando coleta</div></article>
+          <article class="panel kpi"><div class="kpi-top"><span>Memória RAM</span><span class="kpi-icon ram">▤</span></div><div class="kpi-value" id="ram-value">—</div><div class="bar"><div class="fill ram-fill" id="ram-bar"></div></div><div class="kpi-footer" id="ram-sub">—</div></article>
+          <article class="panel kpi"><div class="kpi-top"><span>Rede</span><span class="kpi-icon net">⇅</span></div><div class="kpi-value compact" id="net-value">—</div><div class="bar"><div class="fill net-fill" id="net-bar"></div></div><div class="kpi-footer" id="net-sub">Interface em verificação</div></article>
+          <article class="panel kpi"><div class="kpi-top"><span>Disponibilidade</span><span class="kpi-icon uptime">◷</span></div><div class="kpi-value compact" id="uptime-value">—</div><div class="kpi-footer">Desde a última inicialização</div></article>
+        </section>
+
+        <article id="virtual-machines-panel" class="panel detail-panel virtual-machines-panel" hidden>
+          <div class="panel-title-row"><h3>Máquinas virtuais · VirtualBox</h3><span id="virtual-machines-count" class="badge neutral">Aguardando</span></div>
+          <p id="virtual-machines-message" class="muted" role="status"></p>
+          <div id="virtual-machines-list" class="service-list"></div>
+          <p id="virtual-machines-checked" class="subtle-foot"></p>
+        </article>
+
+        <section class="history-section">
+          <div class="section-heading"><div><h2>Histórico de desempenho</h2><p class="history-description">Registros coletados automaticamente e preservados após reinicializações.</p></div>
+            <label class="time-label">Período <select id="period"><option value="6">Últimas 6h</option><option value="24" selected>Últimas 24h</option><option value="168">Últimos 7 dias</option></select></label>
+          </div>
+          <div class="charts-grid">
+            <article class="panel chart-panel"><div class="chart-heading"><div><span class="chart-mark cpu-mark"></span><h3>Utilização da CPU</h3></div><span class="chart-tag" id="cpu-max">Pico: —</span></div><div class="chart-wrap"><canvas id="cpu-chart" role="img" aria-label="Gráfico do uso da CPU no período selecionado"></canvas><p class="chart-empty" id="cpu-empty">O histórico aparecerá após as primeiras coletas.</p></div></article>
+            <article class="panel chart-panel"><div class="chart-heading"><div><span class="chart-mark ram-mark"></span><h3>Utilização da memória</h3></div><span class="chart-tag" id="ram-max">Pico: —</span></div><div class="chart-wrap"><canvas id="ram-chart" role="img" aria-label="Gráfico do uso da memória RAM no período selecionado"></canvas><p class="chart-empty" id="ram-empty">O histórico aparecerá após as primeiras coletas.</p></div></article>
+          </div>
+          <div class="charts-grid network-charts">
+            <article class="panel chart-panel"><div class="chart-heading"><h3>Rede · recebimento</h3><span id="rx-max" class="chart-tag">Pico: —</span></div><div class="chart-wrap"><canvas id="rx-chart" role="img" aria-label="Histórico de recebimento em Mbps"></canvas><p id="rx-empty" class="chart-empty">Sem histórico de rede. Atualize o agente ou configure a interface do firewall.</p></div></article>
+            <article class="panel chart-panel"><div class="chart-heading"><h3>Rede · envio</h3><span id="tx-max" class="chart-tag">Pico: —</span></div><div class="chart-wrap"><canvas id="tx-chart" role="img" aria-label="Histórico de envio em Mbps"></canvas><p id="tx-empty" class="chart-empty">Sem histórico de rede. Atualize o agente ou configure a interface do firewall.</p></div></article>
+          </div>
+          <p id="history-network-label" class="subtle-foot"></p>
+          <article id="service-memory-panel" class="panel chart-panel network-charts" hidden>
+            <div class="chart-heading"><h3>Memória privada do Vivace Backend</h3><span id="service-memory-current" class="chart-tag"></span></div>
+            <div class="chart-wrap"><canvas id="service-memory-chart" role="img" aria-label="Histórico de memória privada do Backend em GiB"></canvas><p id="service-memory-empty" class="chart-empty">Aguardando amostras de memória do serviço.</p></div>
+            <p id="service-memory-info" class="subtle-foot"></p>
+          </article>
+        </section>
+
+        <section class="details-grid">
+          <article id="printers-panel" class="panel detail-panel printers-panel" hidden>
+            <div class="panel-title-row"><div><h3>Impressoras do servidor</h3><p class="muted">Estado e trabalhos nas filas de impressão do Windows.</p></div><span id="printers-count" class="badge neutral">Aguardando</span></div>
+            <p id="printers-message" class="muted" role="status"></p>
+            <button type="button" class="alert-action" id="refresh-printers" hidden>Atualizar impressoras</button>
+            <button type="button" class="alert-action" id="restart-spooler" hidden>Reiniciar Spooler (todas as impressoras)</button>
+            <p id="print-action-result" class="muted" role="status" aria-live="polite"></p>
+            <div class="printers-table-wrap"><table class="printers-table"><thead><tr><th scope="col">Impressora / driver</th><th scope="col">Endereço / porta</th><th scope="col">Estado da fila</th><th scope="col">Trabalhos</th><th scope="col">Compartilhamento</th><th scope="col">Ações</th></tr></thead><tbody id="printers-list"></tbody></table></div>
+            <button type="button" class="alert-action printers-toggle" id="printers-toggle" aria-expanded="false" aria-controls="printers-list" hidden>Mostrar todas</button>
+            <p id="printers-checked" class="subtle-foot"></p>
+            <p class="subtle-foot">Estado informado pelo Windows e pelo driver. A lista é atualizada a cada minuto.</p>
+          </article>
+          <article class="panel detail-panel database-panel" hidden><div class="panel-title-row"><div class="title-with-icon"><span class="detail-icon blue">▤</span><div><h3>PostgreSQL</h3><p>Espaço ocupado pelos bancos monitorados</p></div></div><span class="badge neutral" id="pg-badge">Verificando</span></div><div class="database-total" id="pg-total">—</div><div class="secondary-text">Tamanho total identificado</div><div class="database-list" id="database-list"><p class="muted">Aguardando verificação.</p></div><div class="subtle-foot" id="pg-checked"></div></article>
+          <article class="panel detail-panel"><div class="panel-title-row"><div class="title-with-icon"><span class="detail-icon green">⇅</span><div><h3>Tráfego de rede</h3><p>Taxas e estado das interfaces</p></div></div></div><div class="traffic-row"><span>↓ Recebimento</span><strong id="rx-value">—</strong></div><div class="traffic-row"><span>↑ Envio</span><strong id="tx-value">—</strong></div><div class="subtle-foot" id="net-interface">Interface: —</div><div id="interface-list" class="service-list"></div></article>
+          <article class="panel detail-panel"><div class="panel-title-row"><div class="title-with-icon"><span class="detail-icon purple">◈</span><div><h3>Serviços monitorados</h3><p>Status atual dos serviços do sistema</p></div></div></div><p class="muted service-coverage">Estado dos serviços do sistema. Aplicações, consultas SQL, backups e saúde do AD/DNS/DHCP ainda não são testados.</p><p id="service-action-result" class="muted" role="status" aria-live="polite"></p><div id="service-list" class="service-list"><p class="muted">Consultando serviços...</p></div></article>
+          <article class="panel detail-panel"><div class="panel-title-row"><div class="title-with-icon"><span class="detail-icon orange">▣</span><div><h3>Discos e partições</h3><p>Utilização por volume montado</p></div></div></div><div id="disk-list" class="disk-list"><p class="muted">Verificando volumes...</p></div><p class="subtle-foot">Discos não montados não aparecem nesta lista.</p></article>
+        </section>
+
+        </div>
+        <section id="alerts-view" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+          <div class="page-header"><div><div class="eyebrow">CENTRAL DE MONITORAMENTO</div><h1>Alertas</h1><p>Avisos de todos os equipamentos consultados, atualizados a cada 30 segundos.</p></div></div>
+          <p class="muted alert-policy">Escolha ignorar por 24 horas, 7 dias, 30 dias ou nunca expirar, neste navegador. Prazos temporários são interrompidos se o aviso passar para crítico ou resolver e voltar. “Nunca expirar” vale até reativar manualmente, inclusive para novas ocorrências. O status dos cards considera apenas os avisos ativos. Se todos os avisos forem ignorados, o status será Sem alertas.</p>
+          <p id="alert-storage-note" class="muted" role="status"></p>
+          <section class="panel alerts-section"><h2>Ativos <span id="active-alert-count" class="tab-count">0</span></h2><div id="active-alert-list" class="alert-list"></div></section>
+          <section class="panel alerts-section"><h2>Ignorados <span id="ignored-alert-count" class="tab-count">0</span></h2><div id="ignored-alert-list" class="alert-list"></div></section>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

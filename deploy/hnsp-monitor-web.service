@@ -1,0 +1,22 @@
+[Unit]
+Description=HNSP Monitoramento - Web API
+After=network.target hnsp-monitor-collector.service
+
+[Service]
+Type=simple
+User=hnspmon
+Group=hnspmon
+WorkingDirectory=/opt/hnsp-monitor
+EnvironmentFile=-/etc/hnsp-monitor.env
+Environment=MONITOR_DB_PATH=/var/lib/hnsp-monitor/metrics.sqlite
+ExecStart=/opt/hnsp-monitor/.venv/bin/gunicorn --workers 1 --threads 4 --bind 127.0.0.1:8765 --access-logfile - app:app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/opt/hnsp-monitor
+
+[Install]
+WantedBy=multi-user.target

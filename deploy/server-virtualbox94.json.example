@@ -1,0 +1,10 @@
+{
+  "id": "node-hypervisor",
+  "name": "Hipervisor exemplo",
+  "ip": "198.51.100.94",
+  "type": "virtualbox",
+  "role": "VirtualBox",
+  "ssh_user": "ti",
+  "ssh_key_file": "/var/lib/hnsp-monitor/ssh/virtualbox-example",
+  "ssh_known_hosts_file": "/var/lib/hnsp-monitor/ssh/known_hosts-example"
+}

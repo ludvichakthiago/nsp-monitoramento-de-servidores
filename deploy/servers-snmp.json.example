@@ -1,0 +1,6 @@
+[
+  {"id": "node-agent", "name": "Servidor Exemplo C", "ip": "192.0.2.50", "url": "http://192.0.2.50:8765"},
+  {"id": "node-dc", "name": "Servidor Exemplo A", "ip": "192.0.2.9", "url": "http://192.0.2.9:8765"},
+  {"id": "fw1", "name": "Firewall 1", "ip": "192.0.2.1", "type": "snmp", "community_env": "MONITOR_SNMP_FW1_COMMUNITY", "interface": ""},
+  {"id": "fw2", "name": "Firewall 2", "ip": "192.0.2.2", "type": "snmp", "community_env": "MONITOR_SNMP_FW2_COMMUNITY", "interface": ""}
+]
